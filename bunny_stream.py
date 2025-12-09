@@ -101,7 +101,12 @@ class BunnyCDNStream:
 			Uploads video to video_id.
 		"""
 		url = self._generate_base_url("/videos/" + video_id)
-		response = requests.put(url, data=open(path, "rb"), headers=self._headers)
+		# Create a copy of the headers to modify it for this specific request
+		headers = self._headers.copy()
+		# Remove the 'Content-Type' header for this request (otherwise original file is application/json for CDN)
+		if "Content-Type" in headers:
+			del headers["Content-Type"]
+		response = requests.put(url, data=open(path, "rb"), headers=headers)
 		self._check_status_code(response.status_code)
 		try:
 			return json.loads(response.text)
